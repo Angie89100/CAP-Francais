@@ -68,6 +68,7 @@ jobs:
           if html.count(marker) != 1:
               raise ValueError('Version source compatible requise.')
           (out / 'index.html').write_text(html.replace(marker, 'const AUDIO_QUALITY = "neural";'), encoding='utf-8')
+          (out / 'correction-textes.js').write_bytes(Path('correction-textes.js').read_bytes())
           (out / 'LISEZ-MOI.txt').write_text('Cap Français 1.4 - Angélique BOULLE - Projet personnel - voix neuronale. Ouvrir index.html après extraction ; conserver le dossier audio à côté.\nVoix Piper SIWIS, French Speech Synthesis Database, University of Edinburgh : https://datashare.is.ed.ac.uk/handle/10283/2353\nLicence du corpus : CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\nModèle : https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD\nEnregistrements synthétisés, normalisés et encodés en MP3.\n', encoding='utf-8')
           (out / '.nojekyll').touch()
           print(f'{count} fichiers audio produits et verifies.')
