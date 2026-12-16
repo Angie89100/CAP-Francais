@@ -205,7 +205,3 @@ function integrate(){
 mountStyle();installEvents();
 window.CAP_FRANCAIS_COURS={version:'1.5',data:D,renderCourse,integrated:integrate()};
 })();
-<script src="correction-textes.js"></script>
-<script src="cours-approfondis.js"></script>
-</body>
-</html>
