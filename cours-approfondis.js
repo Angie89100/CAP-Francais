@@ -283,3 +283,36 @@ root.addEventListener('click',e=>{if(e.target.closest('[data-cap16-print]'))wind
 const foot=$('.sidefoot');if(foot?.firstChild?.nodeType===3)foot.firstChild.nodeValue=foot.firstChild.nodeValue.replace('Édition 1.5','Édition 1.6');
 window.CAP_FRANCAIS_V16={forms,times,verbs:Object.keys(V),entries:entries.length};nav();
 })();
+
+/* CAP Français — Méthode J — Angélique BOULLE */
+(function(){
+'use strict';
+const KEYJ='cap-francais-methode-j-v1';
+const labels=['J0','J+1','J+3','J+7','J+15','J+30'];
+const gaps=[1,2,4,8,15];
+const tasks=['Lire le cours, comprendre et reformuler la règle.','Réciter la règle de mémoire avant de vérifier.','Reconstituer la carte mentale de mémoire, puis comparer.','Faire les exercices sans consulter le cours.','Reprendre ses erreurs et inventer deux exemples.','Tester ses acquis sans aide et revoir les points faibles.'];
+let records={},storageOK=true;
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>dateKey(new Date());
+function plusDays(s,n){const [y,m,d]=s.split('-').map(Number);return dateKey(new Date(y,m-1,d+n,12));}
+const fmt=s=>s?s.split('-').reverse().join('/'):'—';
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&plusDays(s,0)===s;
+try{const raw=JSON.parse(localStorage.getItem(KEYJ)||'{}');for(const l of LESSONS){const r=raw?.[l.id];if(r&&Array.isArray(r.done)&&r.done.length<=6&&r.done.every(validDate)&&validDate(r.start)&&validDate(r.due))records[l.id]=r;}}catch(e){storageOK=false;}
+function saveJ(){try{localStorage.setItem(KEYJ,JSON.stringify(records));storageOK=true;}catch(e){storageOK=false;}}
+function enroll(id){if(!lesson(id)||records[id])return;const d=today();records[id]={start:d,due:d,done:[]};saveJ();}
+function validate(id){const r=records[id];if(!r||r.done.length>=6||r.due>today())return;const d=today();r.done.push(d);if(r.done.length<6)r.due=plusDays(d,gaps[r.done.length-1]);saveJ();}
+function status(r){return !r?'À programmer':r.done.length===6?'Cycle terminé':r.due<today()?'En retard':r.due===today()?'À faire aujourd’hui':'À venir';}
+function renderJ(){
+ const active=LESSONS.filter(l=>records[l.id]);const due=active.filter(l=>records[l.id].done.length<6&&records[l.id].due<=today());const complete=active.filter(l=>records[l.id].done.length===6).length;
+ const rows=[...LESSONS].sort((a,b)=>{const rank=l=>{const r=records[l.id];return !r?2:r.done.length===6?3:r.due<=today()?0:1;};return rank(a)-rank(b)||((records[a.id]?.due||'').localeCompare(records[b.id]?.due||''));});
+ const cards=rows.map(l=>{const r=records[l.id],n=r?.done.length||0,finished=n===6,available=r&&!finished&&r.due<=today();let calendar=r?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px;margin:12px 0">'+labels.map((t,i)=>{const when=r.done[i]||(i>=n?plusDays(r.due,gaps.slice(n,i).reduce((a,b)=>a+b,0)):null);return `<div style="border:1px solid #dce4e9;border-radius:7px;padding:7px;background:${i<n?'#e7f4ed':i===n?'#eff5f5':'#fff'}"><strong>${t}</strong><br><small>${i<n?'Fait le '+fmt(when):i===n?fmt(when):'Prévu : '+fmt(when)}</small></div>`;}).join('')+'</div>':'';
+ return `<article class="panel" style="margin-bottom:12px"><div class="spread"><h3>${E(l.title)}</h3><span class="chip">${status(r)}</span></div>${r?calendar+'<p>'+ (finished?'Les six étapes sont validées.':`<strong>${labels[n]} :</strong> ${E(tasks[n])}`)+'</p>':'<p class="muted">Aucun cycle commencé pour ce cours.</p>'}<div class="row">${button('Ouvrir le cours',`openLesson('${l.id}')`,'secondary')}${!r?`<button data-j="start" data-j-id="${l.id}">Programmer J0</button>`:available?`<button data-j="done" data-j-id="${l.id}">Valider ${labels[n]}</button>`:finished?`<button class="secondary" data-j="restart" data-j-id="${l.id}">Recommencer un cycle</button>`:'<span class="muted">Prochaine révision : '+fmt(r.due)+'</span>'}${r&&n===3?button('Faire les exercices',`trainLesson('${l.id}')`,'soft'):''}</div></article>`;}).join('');
+ set(pageTitle('Mémorisation espacée','Méthode J — mes révisions','Planifiez vos révisions après chaque apprentissage et validez les étapes une fois réalisées.')+`<div class="stats"><div class="stat"><b>${due.length}</b><span>À réviser aujourd’hui ou en retard</span></div><div class="stat"><b>${active.length}</b><span>Cours programmés</span></div><div class="stat"><b>${complete}</b><span>Cycles terminés</span></div></div><div class="panel"><h2>Comment utiliser la méthode J ?</h2><p>J0, J+1, J+3, J+7, J+15 et J+30. Récitez avant de relire. Après chaque validation, la prochaine échéance est calculée selon l’intervalle prévu. En cas de retard, elle est décalée afin de conserver l’espacement.</p><p>Un cours déjà lu peut être programmé manuellement. Les validations sont déclaratives, elles ne remplacent pas les scores des exercices.</p><p class="muted">${storageOK?'Les dates sont enregistrées dans ce navigateur, séparément des résultats habituels.':'Stockage indisponible : les dates ne seront pas conservées après fermeture.'}</p></div><div class="section"><h2>Calendrier par cours</h2>${cards}</div>`);
+}
+const previousGo=go;go=function(v){if(v!=='capMethodeJ')return previousGo(v);clearInterval(timer);timer=null;stopDict();view=v;nav();$('#sidebar').classList.remove('open');renderJ();window.scrollTo(0,0);};
+const group=NAV.find(g=>g[0]==='Votre parcours')||NAV[0];if(group&&!group[1].some(x=>x[0]==='capMethodeJ'))group[1].push(['capMethodeJ','◷','Méthode J – Révisions']);
+const previousRead=markRead;markRead=function(id){if(lesson(id)){if(!records[id])enroll(id);if(records[id].done.length===0)validate(id);}return previousRead(id);};
+root.addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;const id=b.dataset.jId;if(!lesson(id))return;if(b.dataset.j==='start')enroll(id);if(b.dataset.j==='done')validate(id);if(b.dataset.j==='restart'&&records[id]?.done.length===6&&confirm('Commencer un nouveau cycle pour ce cours ?')){delete records[id];enroll(id);}renderJ();});
+const foot=$('.sidefoot');if(foot?.firstChild?.nodeType===3)foot.firstChild.nodeValue=foot.firstChild.nodeValue.replace('Édition 1.6','Édition 1.6.1');
+nav();
+})();
