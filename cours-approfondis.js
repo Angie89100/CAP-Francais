@@ -205,3 +205,81 @@ function integrate(){
 mountStyle();installEvents();
 window.CAP_FRANCAIS_COURS={version:'1.5',data:D,renderCourse,integrated:integrate()};
 })();
+
+/* CAP Français 1.6 — Angélique BOULLE — Projet personnel */
+(function () {
+'use strict';
+if(window.CAP_FRANCAIS_V16)return;
+const data=window.CAP_FRANCAIS_COURS?.data;
+if(!data||typeof NAV==='undefined'||typeof go!=='function')return;
+const V={};
+// Présent ; radical du futur ; participe passé ; subjonctif particulier ; auxiliaire
+function v(n,p,f,pp,s='',aux='avoir'){V[n]={p:p.split('|'),f,pp,s:s?s.split('|'):null,aux};}
+function er(n,rad=n.slice(0,-2)){v(n,['e','es','e','ons','ez','ent'].map(x=>rad+x).join('|'),n,rad+'é');}
+['traiter','demander','donner','envoyer','organiser','préparer','vérifier','valider','classer','rédiger','informer','expliquer','travailler','parler','aimer','réserver','annuler','confirmer','présenter','signer'].filter(n=>!['envoyer','rédiger','annuler'].includes(n)).forEach(n=>er(n));
+er('annuler');
+v('envoyer','envoie|envoies|envoie|envoyons|envoyez|envoient','enverr','envoyé');
+v('rédiger','rédige|rédiges|rédige|rédigeons|rédigez|rédigent','rédiger','rédigé');
+v('commencer','commence|commences|commence|commençons|commencez|commencent','commencer','commencé');
+v('manger','mange|manges|mange|mangeons|mangez|mangent','manger','mangé');
+v('appeler','appelle|appelles|appelle|appelons|appelez|appellent','appeller','appelé');
+v('acheter','achète|achètes|achète|achetons|achetez|achètent','achèter','acheté');
+v('compléter','complète|complètes|complète|complétons|complétez|complètent','compléter','complété');
+['finir','choisir','réussir','remplir','établir'].forEach(n=>{const r=n.slice(0,-2);v(n,['is','is','it','issons','issez','issent'].map(x=>r+x).join('|'),n,r+'i')});
+v('être','suis|es|est|sommes|êtes|sont','ser','été','sois|sois|soit|soyons|soyez|soient');
+v('avoir','ai|as|a|avons|avez|ont','aur','eu','aie|aies|ait|ayons|ayez|aient');
+v('aller','vais|vas|va|allons|allez|vont','ir','allé','aille|ailles|aille|allions|alliez|aillent','être');
+v('faire','fais|fais|fait|faisons|faites|font','fer','fait','fasse|fasses|fasse|fassions|fassiez|fassent');
+v('dire','dis|dis|dit|disons|dites|disent','dir','dit');
+v('pouvoir','peux|peux|peut|pouvons|pouvez|peuvent','pourr','pu','puisse|puisses|puisse|puissions|puissiez|puissent');
+v('devoir','dois|dois|doit|devons|devez|doivent','devr','dû');
+v('vouloir','veux|veux|veut|voulons|voulez|veulent','voudr','voulu','veuille|veuilles|veuille|voulions|vouliez|veuillent');
+v('savoir','sais|sais|sait|savons|savez|savent','saur','su','sache|saches|sache|sachions|sachiez|sachent');
+v('prendre','prends|prends|prend|prenons|prenez|prennent','prendr','pris');
+v('comprendre','comprends|comprends|comprend|comprenons|comprenez|comprennent','comprendr','compris');
+v('mettre','mets|mets|met|mettons|mettez|mettent','mettr','mis');
+v('transmettre','transmets|transmets|transmet|transmettons|transmettez|transmettent','transmettr','transmis');
+v('recevoir','reçois|reçois|reçoit|recevons|recevez|reçoivent','recevr','reçu');
+v('écrire','écris|écris|écrit|écrivons|écrivez|écrivent','écrir','écrit');
+v('lire','lis|lis|lit|lisons|lisez|lisent','lir','lu');
+v('répondre','réponds|réponds|répond|répondons|répondez|répondent','répondr','répondu');
+v('attendre','attends|attends|attend|attendons|attendez|attendent','attendr','attendu');
+v('voir','vois|vois|voit|voyons|voyez|voient','verr','vu');
+v('croire','crois|crois|croit|croyons|croyez|croient','croir','cru');
+v('joindre','joins|joins|joint|joignons|joignez|joignent','joindr','joint');
+v('ouvrir','ouvre|ouvres|ouvre|ouvrons|ouvrez|ouvrent','ouvrir','ouvert');
+v('venir','viens|viens|vient|venons|venez|viennent','viendr','venu','','être');
+v('partir','pars|pars|part|partons|partez|partent','partir','parti','','être');
+v('arriver','arrive|arrives|arrive|arrivons|arrivez|arrivent','arriver','arrivé','','être');
+const persons=['je','tu','il / elle / on','nous','vous','ils / elles'];
+const times=['Présent de l’indicatif','Imparfait','Futur simple','Passé composé','Plus-que-parfait','Futur antérieur','Conditionnel présent','Conditionnel passé','Subjonctif présent','Subjonctif passé','Impératif présent'];
+const imp=['ais','ais','ait','ions','iez','aient'], fut=['ai','as','a','ons','ez','ont'];
+const attach=(r,e)=>e.map(x=>r+x);
+function imperfect(n){let r=n==='être'?'ét':V[n].p[3].slice(0,-3);return imp.map(x=>(['rédiger','manger'].includes(n)&&x.startsWith('i')?r.slice(0,-1):n==='commencer'&&x.startsWith('i')?r.replace(/ç$/,'c'):r)+x)}
+function subj(n){let a=V[n];if(a.s)return a.s;let r=a.p[5].slice(0,-3),w=a.p[3].slice(0,-3);if(['manger','rédiger'].includes(n))w=w.slice(0,-1);if(n==='commencer')w=w.replace(/ç$/,'c');return [r+'e',r+'es',r+'e',w+'ions',w+'iez',r+'ent']}
+function imperative(n){const a=V[n],special={'être':['sois','soyons','soyez'],'avoir':['aie','ayons','ayez'],'savoir':['sache','sachons','sachez'],'vouloir':['veuille','veuillons','veuillez'],'aller':['va','allons','allez']};if(n==='pouvoir')return [];return special[n]||[n.endsWith('er')||n==='ouvrir'?a.p[1].replace(/s$/,''):a.p[1],a.p[3],a.p[4]]}
+function forms(n,t){const a=V[n];switch(t){case 0:return a.p;case 1:return imperfect(n);case 2:return attach(a.f,fut);case 6:return attach(a.f,imp);case 8:return subj(n);case 10:return imperative(n);default:{const mode={3:0,4:1,5:2,7:6,9:8}[t],aux=forms(a.aux,mode);return aux.map((x,i)=>x+' '+a.pp+(a.aux==='être'?(i<3?'(e)':i===4?'(e)(s)':'(e)s'):''))}}}
+const explain=['Action actuelle, habitude ou vérité générale.','Description, répétition ou action en cours dans le passé.','Action future. Radical du futur + ai, as, a, ons, ez, ont.','Action passée accomplie. Auxiliaire au présent + participe passé.','Action antérieure à un autre moment du passé. Auxiliaire à l’imparfait.','Action achevée avant une autre action future. Auxiliaire au futur.','Hypothèse, politesse ou futur dans le passé.','Hypothèse passée, regret ou information non confirmée selon le contexte.','Nécessité, souhait, doute ou but, selon la construction.','Action accomplie envisagée au subjonctif.','Ordre, conseil ou consigne : trois personnes, sans pronom sujet.'];
+const safe=E, norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const ids=['capConjugueur','capCartes','capDico'];
+let verb='être',tense=0;
+function conjugueur(){set(pageTitle('Ressources pédagogiques','Conjugueur interactif',Object.keys(V).length+' verbes · '+times.length+' temps et modes')+'<div class="panel cap16"><div class="filters"><label>Verbe<select id="cap16verb">'+Object.keys(V).sort((a,b)=>a.localeCompare(b,'fr')).map(n=>'<option '+(n===verb?'selected':'')+'>'+safe(n)+'</option>').join('')+'</select></label><label>Temps ou mode<select id="cap16tense">'+times.map((n,i)=>'<option value="'+i+'" '+(i===tense?'selected':'')+'>'+safe(n)+'</option>').join('')+'</select></label></div><div id="cap16result"></div><button class="secondary" data-cap16-print>Imprimer / PDF</button></div>');drawConj()}
+function drawConj(){let a=forms(verb,tense),p=tense===10?['(tu)','(nous)','(vous)']:persons;const el=$('#cap16result');el.innerHTML='<h2>'+safe(verb)+' — '+safe(times[tense])+'</h2><p>'+safe(explain[tense])+'</p>'+(a.length?'<div class="cap16table"><table><thead><tr><th>Personne</th><th>Conjugaison</th></tr></thead><tbody>'+a.map((x,i)=>'<tr><th>'+safe((tense===8||tense===9?'que ':'')+p[i])+'</th><td><strong>'+safe(x)+'</strong></td></tr>').join('')+'</tbody></table></div>':'<p>Ce verbe n’a pas d’impératif usuel.</p>')+'<p class="muted">Avec être, (e) et (s) indiquent les marques d’accord à adapter au sujet. Avec avoir, vérifiez la place du COD. À l’écrit, élidez je ou que si nécessaire.</p>'}
+function matches(q,s){return norm(q).split(' ').filter(Boolean).every(w=>norm(s).includes(w))}
+function cartes(){set(pageTitle('Mémoriser','Bibliothèque des cartes mentales','Les '+Object.keys(data).length+' cartes des cours, en accès direct.')+'<div class="panel cap16"><label>Rechercher une carte<input id="cap16mapsearch" type="search" placeholder="Ex. : homophones, conjugaison, accords"></label></div><div id="cap16maps" class="grid section"></div>');drawMaps('')}
+function drawMaps(q){const a=Object.entries(data).filter(([id,d])=>matches(q,[d.title,lesson(id)?.cat,...d.memo.flat()].join(' ')));$('#cap16maps').innerHTML=a.map(([id,d])=>'<article class="panel cap-rich cap16"><div class="eyebrow">'+safe(lesson(id)?.cat||'Français')+'</div><h3>'+safe(d.title)+'</h3><div class="cap-map"><div class="cap-map-center">'+safe(d.title)+'</div>'+d.memo.map(([h,p])=>'<div class="cap-node"><strong>'+safe(h)+'</strong>'+safe(p)+'</div>').join('')+'</div><div class="row section">'+button('Ouvrir le cours',"openLesson('"+id+"')",'secondary')+'</div></article>').join('')||'<p>Aucune carte ne correspond à la recherche.</p>'}
+const entries=[];
+// Toutes les erreurs commentées des 22 cours + les formes de référence des deux cours d’homophones.
+for(const [id,d] of Object.entries(data)){for(const [bad,good,why] of d.traps)entries.push({id,title:d.title,bad,good,why});if(['homophones','homophones2'].includes(id)){for(const row of d.table[0][1]){entries.push({id,title:row[0],bad:'',good:row.at(-1),why:row.slice(1,-1).join(' · ')})}}}
+function dico(){set(pageTitle('Orthographe et grammaire','Dictionnaire des difficultés',entries.length+' repères expliqués, issus des cours approfondis.')+'<div class="panel cap16"><div class="filters"><label>Mot ou difficulté<input id="cap16dicosearch" type="search" placeholder="Ex. : et est, ou où, leur, accord"></label><label>Domaine<select id="cap16cat"><option value="">Tous les domaines</option>'+[...new Set(LESSONS.map(l=>l.cat))].map(c=>'<option>'+safe(c)+'</option>').join('')+'</select></label></div></div><p class="muted section" id="cap16count"></p><div id="cap16entries"></div>');drawDico()}
+function drawDico(){let q=$('#cap16dicosearch').value,c=$('#cap16cat').value,a=entries.filter(x=>(!c||lesson(x.id)?.cat===c)&&matches(q,[x.title,x.bad,x.good,x.why].join(' ')));$('#cap16count').textContent=a.length+' résultat(s)';$('#cap16entries').innerHTML=a.map(x=>'<article class="panel cap16" style="margin-bottom:12px"><h3>'+safe(x.title)+'</h3>'+(x.bad?'<p style="color:#932b38"><strong>À éviter : </strong>'+safe(x.bad)+'</p>':'')+'<p style="color:#126242"><strong>'+(x.bad?'Correction : ':'Exemple : ')+'</strong>'+safe(x.good)+'</p><p><strong>Explication : </strong>'+safe(x.why)+'</p>'+button('Relire le cours',"openLesson('"+x.id+"')",'secondary')+'</article>').join('')||'<p>Aucun résultat. Essayez un autre mot.</p>'}
+const css=document.createElement('style');css.textContent='.cap16{min-width:0}.cap16 label{display:flex;flex-direction:column;gap:6px;min-width:0}.cap16 input,.cap16 select{max-width:100%;width:100%}.cap16table{overflow-x:auto;margin:15px 0}.cap16table table{border-collapse:collapse;width:100%;text-align:left}.cap16table th,.cap16table td{padding:10px 12px;border-bottom:1px solid #dce4e9}.cap16table thead{background:#18364f;color:white}.cap16table tbody tr:nth-child(even){background:#eff5f5}#cap16maps{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}@media print{.cap16 button,.cap16 .filters{display:none!important}}';document.head.appendChild(css);
+NAV.splice(1,0,['Ressources pédagogiques',[[ids[0],'▦','Conjugueur interactif'],[ids[1],'◇','Cartes mentales'],[ids[2],'▤','Dictionnaire des difficultés']]]);
+const previousGo=go;
+go=function(v){if(!ids.includes(v))return previousGo(v);clearInterval(timer);timer=null;stopDict();view=v;nav();$('#sidebar').classList.remove('open');({capConjugueur:conjugueur,capCartes:cartes,capDico:dico}[v])();window.scrollTo(0,0)};
+root.addEventListener('change',e=>{if(e.target.id==='cap16verb'){verb=e.target.value;drawConj()}if(e.target.id==='cap16tense'){tense=Number(e.target.value);drawConj()}if(e.target.id==='cap16cat')drawDico()});
+root.addEventListener('input',e=>{if(e.target.id==='cap16mapsearch')drawMaps(e.target.value);if(e.target.id==='cap16dicosearch')drawDico()});
+root.addEventListener('click',e=>{if(e.target.closest('[data-cap16-print]'))window.print()});
+const foot=$('.sidefoot');if(foot?.firstChild?.nodeType===3)foot.firstChild.nodeValue=foot.firstChild.nodeValue.replace('Édition 1.5','Édition 1.6');
+window.CAP_FRANCAIS_V16={forms,times,verbs:Object.keys(V),entries:entries.length};nav();
+})();
