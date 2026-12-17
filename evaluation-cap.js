@@ -217,3 +217,62 @@
   window.capEval={start,select,none,next};
   nav();go('home');
 })();
+
+/* CAP Français — 2.1 : navigation accordéon accessible */
+(function(){
+  'use strict';
+  if(typeof NAV==='undefined'||typeof nav!=='function'||window.capAccordion)return;
+  const key='cap-francais-navigation-v1';
+  const defaults=['Votre parcours'];
+  let opened=new Set(defaults), lastView=null;
+  try {const saved=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(saved))opened=new Set(saved.filter(x=>typeof x==='string'));}catch(e){}
+  function persist(){try{localStorage.setItem(key,JSON.stringify([...opened]));}catch(e){}}
+  const baseNav=nav;
+  nav=function(){
+    const sidebar=document.querySelector('#sidebar');
+    const container=document.querySelector('#nav');
+    if(!container)return baseNav();
+    const scroll=sidebar?.scrollTop||0;
+    baseNav();
+    if(lastView!==view){
+      const active=NAV.find(g=>g[1].some(x=>x[0]===view));
+      if(active){opened.add(active[0]);persist();}
+      lastView=view;
+    }
+    const labels=[...container.children].filter(el=>el.classList.contains('navlabel'));
+    labels.forEach((label,i)=>{
+      const name=label.textContent.trim();
+      const group=document.createElement('section');group.className='cap-nav-group';
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='cap-menu-toggle';
+      const title=document.createElement('span');title.textContent=name;
+      const arrow=document.createElement('span');arrow.className='cap-menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='▾';
+      const panel=document.createElement('div');panel.className='cap-menu-panel';panel.id='cap-menu-panel-'+i;
+      toggle.setAttribute('aria-controls',panel.id);toggle.append(title,arrow);
+      let next=label.nextElementSibling;
+      while(next&&!next.classList.contains('navlabel')){const sibling=next.nextElementSibling;panel.appendChild(next);next=sibling;}
+      group.append(toggle,panel);label.replaceWith(group);
+      if(panel.querySelector('button.active'))group.classList.add('cap-nav-active');
+      const sync=()=>{const isOpen=opened.has(name);toggle.setAttribute('aria-expanded',String(isOpen));panel.hidden=!isOpen;};
+      toggle.addEventListener('click',()=>{if(opened.has(name))opened.delete(name);else opened.add(name);persist();sync();});
+      sync();
+    });
+    if(sidebar)sidebar.scrollTop=scroll;
+  };
+  const css=document.createElement('style');css.textContent=`
+    #sidebar .cap-nav-group{border-top:1px solid #ffffff20;margin-top:8px;padding-top:5px}
+    #sidebar .cap-nav-group:first-child{margin-top:14px;border-top:0}
+    #sidebar .cap-menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0;padding:12px 10px;color:#dce8f0;background:transparent;font-size:12px;line-height:1.35;letter-spacing:.55px;font-weight:750;text-transform:uppercase;text-align:left;border-radius:7px;min-height:44px}
+    #sidebar .cap-menu-toggle:hover{background:#24445a;color:white}
+    #sidebar .cap-menu-arrow{flex:none;color:#e5b55f;font-size:16px;transition:transform .15s ease}
+    #sidebar .cap-menu-toggle[aria-expanded="false"] .cap-menu-arrow{transform:rotate(-90deg)}
+    #sidebar .cap-menu-panel[hidden]{display:none!important}
+    #sidebar .cap-menu-panel{padding-bottom:5px}
+    #sidebar .cap-nav-active>.cap-menu-toggle{color:#e5b55f}
+    #sidebar .cap-menu-panel>button{min-height:40px}
+    @media(prefers-reduced-motion:reduce){#sidebar .cap-menu-arrow{transition:none}}
+  `;document.head.appendChild(css);
+  const foot=document.querySelector('.sidefoot');if(foot?.firstChild?.nodeType===3)foot.firstChild.nodeValue=foot.firstChild.nodeValue.replace('Édition 2.0','Édition 2.1');
+  if(window.capV2?.info)window.capV2.info.version='2.1';
+  window.capAccordion={version:'2.1'};
+  nav();
+})();
