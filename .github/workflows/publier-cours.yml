@@ -36,6 +36,7 @@ jobs:
           cp index.html site/index.html
           cp correction-textes.js site/
           cp cours-approfondis.js site/
+          cp evaluation-cap.js site/
           sed -i 's/const AUDIO_QUALITY = "legacy";/const AUDIO_QUALITY = "neural";/' site/index.html
           test "$(find site/audio -type f -name '*.mp3' | wc -l)" -eq 29
           touch site/.nojekyll
