@@ -1,0 +1,10 @@
+Grammalecte 2.3.0 — moteur grammatical français, Olivier R. © 2011–2025.
+Projet maintenu par Algoo depuis 2026. https://www.grammalecte.net/
+Code et données extraits de l'extension Firefox 2.3.0 fournie par l'utilisateur.
+Les fichiers du moteur JavaScript sont redistribués sans modification.
+L'adaptateur cap-worker.js est ajouté par CAP Français (17 décembre 2026), GPL-3.0-only.
+Licence GPL v3 : COPYING.txt. Les mentions d'origine sont conservées.
+Code source amont, historique et informations de licence : https://www.grammalecte.net/#download
+Extension originale : https://addons.mozilla.org/fr/firefox/addon/grammalecte-fr/versions/
+Le code JavaScript exécuté est fourni sous forme lisible ; pour les sources de génération et le projet amont, consulter la rubrique Développement du site officiel.
+CAP Français est un projet indépendant, sans affiliation avec Grammalecte.
