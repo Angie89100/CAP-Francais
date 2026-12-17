@@ -12,42 +12,66 @@ permissions:
 jobs:
   publication:
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Recuperer les fichiers GitHub
         uses: actions/checkout@v4
-      - name: Recuperer les dictées audio existantes
+
+      - name: Recuperer les dictees audio existantes
         uses: actions/download-artifact@v4
         with:
           name: Cap-Francais-voix-neuronale
           path: site
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: 48745317251
-      - name: Actualiser les cours et le moteur grammatical
+
+      - name: Actualiser CAP Francais
         run: |
           node --check cours-approfondis.js
           node --check evaluation-cap.js
+
           cp index.html site/index.html
           cp correction-textes.js site/
           cp cours-approfondis.js site/
           cp evaluation-cap.js site/
-          unzip -q -o grammalecte-moteur.zip -d site
+
+          mkdir -p site/grammalecte/fr
+          mkdir -p site/grammalecte/graphspell/_dictionaries
+
+          cp COPYING.txt NOTICE-CAP.txt README.txt WARNING.txt cap-worker.js tests.js text.js site/grammalecte/
+
+          cp conj.js conj_data.json conj_generator.js cregex.js gc_engine.js gc_functions.js gc_options.js gc_rules.js gc_rules_graph.js mfsp.js mfsp_data.json phonet.js phonet_data.json tests_data.json textformatter.js thesaurus.js thesaurus1_data.json thesaurus2_data.json site/grammalecte/fr/
+
+          cp char_player.js dawg.js dic_merger.js helpers.js ibdawg.js lexgraph_fr.js spellchecker.js str_transform.js tokenizer.js site/grammalecte/graphspell/
+
+          cp fr-allvars.json fr-classic.json fr-reform.json site/grammalecte/graphspell/_dictionaries/
+
           node --check site/grammalecte/cap-worker.js
+
           test -s site/grammalecte/fr/gc_rules_graph.js
           test -s site/grammalecte/graphspell/_dictionaries/fr-allvars.json
           test -s site/grammalecte/COPYING.txt
-          sed -i 's|src="evaluation-cap.js[^\"]*"|src="evaluation-cap.js?v=3.0"|' site/index.html
+
+          sed -i 's|src="evaluation-cap.js[^"]*"|src="evaluation-cap.js?v=3.0-grammalecte"|' site/index.html
+
           sed -i 's/const AUDIO_QUALITY = "legacy";/const AUDIO_QUALITY = "neural";/' site/index.html
+
           test "$(find site/audio -type f -name '*.mp3' | wc -l)" -eq 29
+
           touch site/.nojekyll
+
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Preparer la publication
         uses: actions/upload-pages-artifact@v3
         with:
           path: site/
+
       - name: Publier CAP Francais
         id: deployment
         uses: actions/deploy-pages@v4
